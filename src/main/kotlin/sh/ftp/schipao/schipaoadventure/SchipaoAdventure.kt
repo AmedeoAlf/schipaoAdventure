@@ -18,6 +18,7 @@ import sh.ftp.schipao.schipaoadventure.item.ModItems
 import sh.ftp.schipao.schipaoadventure.network.AesDoubleJumpPayload
 import sh.ftp.schipao.schipaoadventure.network.AesParticlesPayload
 import sh.ftp.schipao.schipaoadventure.network.AesTeleportPayload
+import sh.ftp.schipao.schipaoadventure.network.PoaceaVinesPayload
 import sh.ftp.schipao.schipaoadventure.payloads.AesInvisibilityPayload
 import sh.ftp.schipao.schipaoadventure.playerclasses.Aes
 import sh.ftp.schipao.schipaoadventure.playerclasses.Aqua
@@ -53,6 +54,8 @@ object SchipaoAdventure : ModInitializer {
 		PayloadTypeRegistry.playC2S().register(AesTeleportPayload.ID, AesTeleportPayload.CODEC)
 		PayloadTypeRegistry.playS2C().register(AesParticlesPayload.ID, AesParticlesPayload.CODEC)
 		PayloadTypeRegistry.playC2S().register(AesInvisibilityPayload.ID, AesInvisibilityPayload.CODEC)
+
+		PayloadTypeRegistry.playC2S().register(PoaceaVinesPayload.ID, PoaceaVinesPayload.CODEC)
 
 		ServerPlayNetworking.registerGlobalReceiver(PlayerDataPayload.ID, this::handlePlayerDataPayload)
 
@@ -120,6 +123,23 @@ object SchipaoAdventure : ModInitializer {
 				if (data.playerClass != 1) return@execute
 
 				Aes.invisibility(player)
+			}
+		}
+
+		//Poaceae Vines
+		ServerPlayNetworking.registerGlobalReceiver(PoaceaVinesPayload.ID) { payload, context ->
+			val player = context.player()
+
+			context.server().execute {
+				val data = player as? PlayerData ?: return@execute
+				if (data.playerClass != 0) return@execute
+
+				val target = player.world.getEntityById(payload.targetEntityId)
+						as? LivingEntity ?: return@execute
+
+				if (!player.canSee(target)) return@execute
+
+				Poaceae.vines(player, target)
 			}
 		}
 

@@ -16,6 +16,7 @@ import org.lwjgl.glfw.GLFW
 import sh.ftp.schipao.schipaoadventure.network.AesDoubleJumpPayload
 import sh.ftp.schipao.schipaoadventure.network.AesParticlesPayload
 import sh.ftp.schipao.schipaoadventure.network.AesTeleportPayload
+import sh.ftp.schipao.schipaoadventure.network.PoaceaVinesPayload
 import sh.ftp.schipao.schipaoadventure.particle.AesParticle
 import sh.ftp.schipao.schipaoadventure.particle.ModParticles
 import sh.ftp.schipao.schipaoadventure.payloads.AesInvisibilityPayload
@@ -49,10 +50,7 @@ class schipaoAdventureClient :ClientModInitializer {
 
     override fun onInitializeClient() {
 
-        ClientPlayNetworking.registerGlobalReceiver(
-            PlayerDataPayload.ID,
-            schipaoAdventureClient::handlePlayerDataPayload
-        )
+        ClientPlayNetworking.registerGlobalReceiver(PlayerDataPayload.ID, schipaoAdventureClient::handlePlayerDataPayload)
 
         ParticleFactoryRegistry.getInstance().register(ModParticles.AES_PARTICLE, AesParticle::Factory)
         ParticleFactoryRegistry.getInstance().register(ModParticles.AES_PARTICLE_2, AesParticle::Factory)
@@ -138,6 +136,9 @@ class schipaoAdventureClient :ClientModInitializer {
 
             // Class selection
             if (!opened && data.playerClass == -1) {
+                coolDowns[1]=0
+                coolDowns[2]=0
+                coolDowns[3]=0
 
                 client.setScreen(
                     CustomClassChoiceScreen(
@@ -157,66 +158,65 @@ class schipaoAdventureClient :ClientModInitializer {
                 justPressed &&
                 !wasOnGround &&
                 data.playerClass == 1
-            ) {
-                ClientPlayNetworking.send(
-                    AesDoubleJumpPayload()
-                )
-            }
+            )
+                ClientPlayNetworking.send(AesDoubleJumpPayload())
 
             wasJumpPressed = jumpPressed
             wasOnGround = player.isOnGround
 
+            // Cooldowns
             if ((coolDowns[1] ?: 0) > 0) {
                 coolDowns[1] = ((coolDowns[1] ?: 0) - 1).coerceAtLeast(0)
-                //player.sendMessage(Text.literal(""+teleportCooldown), false)
+                player.sendMessage(Text.literal(""+coolDowns[1]), false)
             }
-
             if ((coolDowns[2] ?: 0) > 0) {
                 coolDowns[2] = ((coolDowns[2] ?: 0) - 1).coerceAtLeast(0)
-                //player.sendMessage(Text.literal(""+teleportCooldown), false)
+                player.sendMessage(Text.literal(""+coolDowns[2]), false)
+            }
+            if ((coolDowns[3] ?: 0) > 0) {
+                coolDowns[3] = ((coolDowns[3] ?: 0) - 1).coerceAtLeast(0)
+                player.sendMessage(Text.literal(""+coolDowns[3]), false)
             }
 
             // Primary abilities
-            if(PAKeyBinding.wasPressed()){
+            if(PAKeyBinding.wasPressed() && (coolDowns[1] ?: 0) <= 0){
                 when(data.playerClass) {
                     0 -> true // Leaf Tornado (Small Damage blind+slowness)
-                    1 -> if ((coolDowns[1] ?: 0) <= 0) {
+                    1 -> {
                             val target = getTargetEntity()
-                            if (target != null) {
-                                ClientPlayNetworking.send(
-                                    AesTeleportPayload(target.id)
-                                )
-                                coolDowns[1] = 60
-                            }
+                            if (target != null)
+                                ClientPlayNetworking.send(AesTeleportPayload(target.id))
                         }
                     2 -> true // Water Bubble Cure Furina Like
                     3 -> true // Fire Fist (Launch Fireball From Hand with animation)
                 }
+                coolDowns[1] = 60
             }
 
             // Secondary abilities
-            if(SAKeyBinding.wasPressed()){
+            if(SAKeyBinding.wasPressed() && (coolDowns[2] ?: 0) <= 0){
                 when(data.playerClass) {
-                    0 -> true // Vines Blocking Target
-                    1 -> if ((coolDowns[2] ?: 0) <= 0) {
-                            ClientPlayNetworking.send(
-                                AesInvisibilityPayload()
-                            )
-                            coolDowns[1] = 60
+                    0 -> {
+                            val target = getTargetEntity()
+                            if (target != null)
+                                ClientPlayNetworking.send(PoaceaVinesPayload(target.id))
                         }
+                    1 -> ClientPlayNetworking.send(AesInvisibilityPayload())
                     2 -> true // Water Shield
-                    3 -> true // Fire Chain (Gets Target CLoser to you DocR4t Anchor)
+                    3 -> true // Fire Chain (Gets Target Closer to you DocR4t Anchor)
                 }
+                coolDowns[2] = 60
             }
 
-            // Third abilities (Trasformations maybe)
-            if(TAKeyBinding.wasPressed()){
+            // Third abilities (Transformations maybe)
+            if(TAKeyBinding.wasPressed() && (coolDowns[3] ?: 0) <= 0){
                 when(data.playerClass) {
                     0 -> true
                     1 -> true
                     2 -> true
                     3 -> true // Berserk Mode (for all classes?) ?
                 }
+                coolDowns[3] = 60
             }
         }
     }
