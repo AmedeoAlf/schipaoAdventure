@@ -7,12 +7,11 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.effect.StatusEffectInstance
-import net.minecraft.entity.effect.StatusEffects
 import net.minecraft.util.ActionResult
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import sh.ftp.schipao.schipaoadventure.block.ModBlocks
+import sh.ftp.schipao.schipaoadventure.command.ComandCustom
 import sh.ftp.schipao.schipaoadventure.item.ModItemGroups
 import sh.ftp.schipao.schipaoadventure.item.ModItems
 import sh.ftp.schipao.schipaoadventure.network.AesDoubleJumpPayload
@@ -23,7 +22,6 @@ import sh.ftp.schipao.schipaoadventure.payloads.AesInvisibilityPayload
 import sh.ftp.schipao.schipaoadventure.playerclasses.Aes
 import sh.ftp.schipao.schipaoadventure.playerclasses.Aqua
 import sh.ftp.schipao.schipaoadventure.playerclasses.Ignis
-import sh.ftp.schipao.schipaoadventure.playerclasses.PlayerClassInt
 import sh.ftp.schipao.schipaoadventure.playerclasses.Poaceae
 
 object SchipaoAdventure : ModInitializer {

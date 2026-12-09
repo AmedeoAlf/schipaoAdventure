@@ -1,14 +1,15 @@
-package sh.ftp.schipao.schipaoadventure
+package sh.ftp.schipao.schipaoadventure.GUI
 
 import net.minecraft.client.gui.screen.Screen
 import net.minecraft.client.gui.widget.ButtonWidget
 import net.minecraft.client.gui.DrawContext
 import net.minecraft.text.Text
 import net.minecraft.client.MinecraftClient
-import net.minecraft.entity.attribute.EntityAttributes
 import net.minecraft.util.Identifier
+import sh.ftp.schipao.schipaoadventure.PlayerData
+import sh.ftp.schipao.schipaoadventure.SchipaoAdventure
 
-class CustomClassChoiceScreen(title: Text, val onClose: () -> Unit = {}) :Screen(title) {
+class CustomClassChoiceScreen(title: Text, val onClose: () -> Unit = {}) : Screen(title) {
     var app = 0
 
     override fun init() {

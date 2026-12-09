@@ -1,6 +1,5 @@
-package sh.ftp.schipao.schipaoadventure
+package sh.ftp.schipao.schipaoadventure.command
 
-import com.mojang.brigadier.arguments.IntegerArgumentType
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
 import net.minecraft.server.command.CommandManager
 import net.minecraft.text.Text

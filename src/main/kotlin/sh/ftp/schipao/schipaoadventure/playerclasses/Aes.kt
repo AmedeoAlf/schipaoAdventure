@@ -74,7 +74,7 @@ object Aes : PlayerClass("Aes", PlayerClassInt.AES) {
 
         if (!success) return false
 
-        teleportCooldowns[uuid] = 60
+        teleportCooldowns[uuid] = 200
         return true
     }
 

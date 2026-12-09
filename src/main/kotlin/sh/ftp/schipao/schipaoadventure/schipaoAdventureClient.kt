@@ -1,18 +1,20 @@
 package sh.ftp.schipao.schipaoadventure
 
+import com.mojang.blaze3d.systems.RenderSystem
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
 import net.minecraft.client.MinecraftClient
+import net.minecraft.client.gui.DrawContext
 import net.minecraft.client.option.KeyBinding
 import net.minecraft.client.util.InputUtil
-import net.minecraft.entity.LivingEntity
-import net.minecraft.entity.effect.StatusEffectInstance
-import net.minecraft.entity.effect.StatusEffects
 import net.minecraft.text.Text
+import net.minecraft.util.Identifier
 import org.lwjgl.glfw.GLFW
+import sh.ftp.schipao.schipaoadventure.GUI.CustomClassChoiceScreen
 import sh.ftp.schipao.schipaoadventure.network.AesDoubleJumpPayload
 import sh.ftp.schipao.schipaoadventure.network.AesParticlesPayload
 import sh.ftp.schipao.schipaoadventure.network.AesTeleportPayload
@@ -20,10 +22,8 @@ import sh.ftp.schipao.schipaoadventure.network.PoaceaVinesPayload
 import sh.ftp.schipao.schipaoadventure.particle.AesParticle
 import sh.ftp.schipao.schipaoadventure.particle.ModParticles
 import sh.ftp.schipao.schipaoadventure.payloads.AesInvisibilityPayload
-import sh.ftp.schipao.schipaoadventure.playerclasses.Aes
-import sh.ftp.schipao.schipaoadventure.playerclasses.Aqua
-import sh.ftp.schipao.schipaoadventure.playerclasses.Ignis
-import sh.ftp.schipao.schipaoadventure.playerclasses.Poaceae
+import net.minecraft.client.gui.screen.Screen
+import net.minecraft.client.render.RenderLayer
 
 class schipaoAdventureClient :ClientModInitializer {
     companion object {
@@ -128,7 +128,8 @@ class schipaoAdventureClient :ClientModInitializer {
                         0.0
                     )
                 }
-            } }
+            }
+        }
 
         ClientTickEvents.END_CLIENT_TICK.register { client ->
             val player = client.player ?: return@register
@@ -179,33 +180,42 @@ class schipaoAdventureClient :ClientModInitializer {
             }
 
             // Primary abilities
-            if(PAKeyBinding.wasPressed() && (coolDowns[1] ?: 0) <= 0){
-                when(data.playerClass) {
-                    0 -> true // Leaf Tornado (Small Damage blind+slowness)
+            if (PAKeyBinding.wasPressed() && (coolDowns[1] ?: 0) <= 0) {
+                val used = when (data.playerClass) {
+                    0 -> {
+                        val target = getTargetEntity()
+                        if (target != null) {
+                            ClientPlayNetworking.send(PoaceaVinesPayload(target.id))
+                            true
+                        } else false
+                    }
                     1 -> {
-                            val target = getTargetEntity()
-                            if (target != null)
-                                ClientPlayNetworking.send(AesTeleportPayload(target.id))
-                        }
-                    2 -> true // Water Bubble Cure Furina Like
-                    3 -> true // Fire Fist (Launch Fireball From Hand with animation)
+                        val target = getTargetEntity()
+                        if (target != null) {
+                            ClientPlayNetworking.send(AesTeleportPayload(target.id))
+                            true
+                        } else false
+                    }
+                    2 -> false // Water Bubble
+                    3 -> false // Fire Fist
+
+                    else -> false
                 }
-                coolDowns[1] = 60
+
+                if (used) {
+                    coolDowns[1] = 200
+                }
             }
 
             // Secondary abilities
             if(SAKeyBinding.wasPressed() && (coolDowns[2] ?: 0) <= 0){
                 when(data.playerClass) {
-                    0 -> {
-                            val target = getTargetEntity()
-                            if (target != null)
-                                ClientPlayNetworking.send(PoaceaVinesPayload(target.id))
-                        }
+                    0 -> true // Leaf Tornado (Small Damage blind+slowness)
                     1 -> ClientPlayNetworking.send(AesInvisibilityPayload())
                     2 -> true // Water Shield
                     3 -> true // Fire Chain (Gets Target Closer to you DocR4t Anchor)
                 }
-                coolDowns[2] = 60
+                coolDowns[2] = 200
             }
 
             // Third abilities (Transformations maybe)
@@ -216,8 +226,83 @@ class schipaoAdventureClient :ClientModInitializer {
                     2 -> true
                     3 -> true // Berserk Mode (for all classes?) ?
                 }
-                coolDowns[3] = 60
+                coolDowns[3] = 200
             }
+        }
+
+        // HUD Ability Icons
+        HudRenderCallback.EVENT.register { drawContext, tickCounter ->
+            val client = MinecraftClient.getInstance()
+            val player = client.player ?: return@register
+            val data = player as PlayerData
+
+            if (client.options.hudHidden) return@register
+
+            val I = Identifier.of(
+                SchipaoAdventure.MOD_ID,
+                "textures/gui/abilities/i-0.png"
+            )
+            val II = Identifier.of(
+                SchipaoAdventure.MOD_ID,
+                "textures/gui/abilities/ii-0.png"
+            )
+//            val III = Identifier.of(
+//                SchipaoAdventure.MOD_ID,
+//                "textures//abilities/iii-${data.playerClass}.png"
+//            )
+
+            val startY = drawContext.scaledWindowHeight / 2 - 42
+            val startX = drawContext.scaledWindowWidth - 34
+
+            drawAbility(
+                drawContext, I,
+                startX, startY,
+                coolDowns[1] ?: 0
+            )
+
+            drawAbility(
+                drawContext, II,
+                startX, startY + 28,
+                coolDowns[2] ?: 0
+            )
+
+//            drawAbility(
+//                drawContext, III,
+//                startX, startY + 56,
+//                coolDowns[3] ?: 0
+//            )
+        }
+    }
+
+    private fun drawAbility(
+        context: DrawContext,
+        texture: Identifier,
+        x: Int,
+        y: Int,
+        cooldown: Int
+    ) {
+        context.drawTexture(
+            texture,
+            x, y,
+            0f, 0f,
+            24, 24,
+            24, 24
+        )
+
+        val overlay = Identifier.of(
+            SchipaoAdventure.MOD_ID,
+            "textures/gui/abilities/overlay.png"
+        )
+
+        if (cooldown > 0) {
+            // trasparancy not wokring
+            context.drawTexture(
+                overlay,
+                x, y,
+                0f, 0f,
+                24, 24,
+                24, 24
+            )
         }
     }
 }
