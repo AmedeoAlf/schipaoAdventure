@@ -22,8 +22,8 @@ object Aes : PlayerClass("Aes", PlayerClassInt.AES) {
     */
 
     val usedDoubleJump = mutableSetOf<UUID>()
-    private val teleportCooldowns = mutableMapOf<UUID, Int>()
-    private val invisibilityCooldowns = mutableMapOf<UUID, Int>()
+    //private val teleportCooldowns = mutableMapOf<UUID, Int>()
+    //private val invisibilityCooldowns = mutableMapOf<UUID, Int>()
 
     fun doubleJump(player: PlayerEntity): Boolean {
         val uuid = player.uuid
@@ -42,9 +42,7 @@ object Aes : PlayerClass("Aes", PlayerClassInt.AES) {
     }
 
     fun entityTeleport(player: PlayerEntity, target: LivingEntity): Boolean {
-        val uuid = player.uuid
-
-        if ((teleportCooldowns[uuid] ?: 0) > 0) return false
+        //if ((teleportCooldowns[uuid] ?: 0) > 0) return false
 
         val behind = target.pos.subtract(
             target.rotationVector.multiply(1.5)
@@ -74,17 +72,16 @@ object Aes : PlayerClass("Aes", PlayerClassInt.AES) {
 
         if (!success) return false
 
-        teleportCooldowns[uuid] = 200
+        //teleportCooldowns[uuid] = 200
         return true
     }
 
     fun invisibility(player: PlayerEntity): Boolean {
         val serverPlayer = player as? ServerPlayerEntity ?: return false
-        val uuid = player.uuid
 
-        if ((invisibilityCooldowns[uuid] ?: 0) > 0) {
-            return false
-        }
+        //if ((invisibilityCooldowns[uuid] ?: 0) > 0) {
+        //    return false
+        //}
 
         syncClass1Team(serverPlayer, true)
 
@@ -100,7 +97,7 @@ object Aes : PlayerClass("Aes", PlayerClassInt.AES) {
                 false
             )
         )
-        invisibilityCooldowns[uuid] = 200
+        //invisibilityCooldowns[uuid] = 200
         return true
     }
 
@@ -135,18 +132,18 @@ object Aes : PlayerClass("Aes", PlayerClassInt.AES) {
         if (player.isOnGround)
             usedDoubleJump.remove(player.uuid)
 
-        val cooldown = teleportCooldowns[player.uuid] ?: 0
-        if (cooldown > 0)
-            teleportCooldowns[player.uuid] = cooldown - 1
-        else
-            teleportCooldowns.remove(player.uuid)
-
-
-        val invisCooldown = invisibilityCooldowns[player.uuid] ?: 0
-        if (invisCooldown > 0)
-            invisibilityCooldowns[player.uuid] = invisCooldown - 1
-        else
-            invisibilityCooldowns.remove(player.uuid)
+//        val cooldown = teleportCooldowns[player.uuid] ?: 0
+//        if (cooldown > 0)
+//            teleportCooldowns[player.uuid] = cooldown - 1
+//        else
+//            teleportCooldowns.remove(player.uuid)
+//
+//
+//        val invisCooldown = invisibilityCooldowns[player.uuid] ?: 0
+//        if (invisCooldown > 0)
+//            invisibilityCooldowns[player.uuid] = invisCooldown - 1
+//        else
+//            invisibilityCooldowns.remove(player.uuid)
 
     }
 }

@@ -9,6 +9,8 @@ import net.minecraft.network.packet.CustomPayload
 import net.minecraft.server.network.ServerPlayerEntity
 import net.minecraft.util.Identifier
 import sh.ftp.schipao.schipaoadventure.SchipaoAdventure.MOD_ID
+import sh.ftp.schipao.schipaoadventure.toNbtElement
+import sh.ftp.schipao.schipaoadventure.toOriginal
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.full.memberProperties
 

@@ -18,16 +18,14 @@ object Poaceae :PlayerClass("Poaceae", PlayerClassInt.POACEAE) {
     Passive - Regen
     Passive - Speed
 
-    Secondary - Vines
+    Primary Ability - Vines
     */
 
 
-    private val vinesCooldowns = mutableMapOf<UUID, Int>()
+    //private val vinesCooldowns = mutableMapOf<UUID, Int>()
 
     fun vines(player: PlayerEntity, target: LivingEntity): Boolean {
-        val uuid = player.uuid
-
-        if ((vinesCooldowns[uuid] ?: 0) > 0) return false
+        //if ((vinesCooldowns[uuid] ?: 0) > 0) return false
 
         target.addStatusEffect(
             StatusEffectInstance(
@@ -51,7 +49,7 @@ object Poaceae :PlayerClass("Poaceae", PlayerClassInt.POACEAE) {
             )
         )
 
-        vinesCooldowns[uuid] = 60
+        //vinesCooldowns[uuid] = 60
         return true
     }
 
@@ -80,11 +78,11 @@ object Poaceae :PlayerClass("Poaceae", PlayerClassInt.POACEAE) {
             )
         )
 
-        val cooldown = vinesCooldowns[player.uuid] ?: 0
-        if (cooldown > 0)
-            vinesCooldowns[player.uuid] = cooldown - 1
-        else
-            vinesCooldowns.remove(player.uuid)
+//        val cooldown = vinesCooldowns[player.uuid] ?: 0
+//        if (cooldown > 0)
+//            vinesCooldowns[player.uuid] = cooldown - 1
+//        else
+//            vinesCooldowns.remove(player.uuid)
 
     }
 }

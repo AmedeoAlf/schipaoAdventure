@@ -24,6 +24,7 @@ import sh.ftp.schipao.schipaoadventure.particle.ModParticles
 import sh.ftp.schipao.schipaoadventure.payloads.AesInvisibilityPayload
 import net.minecraft.client.gui.screen.Screen
 import net.minecraft.client.render.RenderLayer
+import sh.ftp.schipao.schipaoadventure.payloads.AquaBubblesPayload
 
 class schipaoAdventureClient :ClientModInitializer {
     companion object {
@@ -196,7 +197,10 @@ class schipaoAdventureClient :ClientModInitializer {
                             true
                         } else false
                     }
-                    2 -> false // Water Bubble
+                    2 -> {
+                        ClientPlayNetworking.send(AquaBubblesPayload())
+                        true
+                    }
                     3 -> false // Fire Fist
 
                     else -> false
