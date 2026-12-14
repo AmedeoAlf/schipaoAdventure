@@ -53,7 +53,7 @@ object SchipaoAdventure : ModInitializer {
 		PayloadTypeRegistry.playS2C().register(AesParticlesPayload.ID, AesParticlesPayload.CODEC)
 		PayloadTypeRegistry.playC2S().register(AesInvisibilityPayload.ID, AesInvisibilityPayload.CODEC)
 
-		PayloadTypeRegistry.playC2S().register(PoaceaVinesPayload.ID, PoaceaVinesPayload.CODEC)
+		PayloadTypeRegistry.playC2S().register(PoaceaVinesPayload.ID, genCodec(PoaceaVinesPayload::class))
 
 		ServerPlayNetworking.registerGlobalReceiver(PlayerDataPayload.ID, this::handlePlayerDataPayload)
 
